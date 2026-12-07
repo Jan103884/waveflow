@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WaveFlow">
+  <link rel="manifest" href="manifest.json">
+  <title>WaveFlow</title>
+  <style>
+    :root{--bg:#09090b;--panel:#15151a;--panel2:#1d1d24;--line:#2a2a31;--green:#1ed760;--text:#fafafa;--muted:#aaaab3}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input{font:inherit} button{cursor:pointer}
+    header{height:64px;padding:max(12px,env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,9,11,.94);backdrop-filter:blur(12px);z-index:10}
+    .brand{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:800}.logo{width:34px;height:34px;border-radius:10px;background:var(--green);color:#000;display:grid;place-items:center}
+    .status{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:999px}.status.on{color:var(--green)}
+    main{padding:16px 16px 150px;max-width:760px;margin:auto}.search{display:flex;gap:8px}.search input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:12px 14px;outline:none}.search input:focus{border-color:var(--green)}
+    .green{border:0;border-radius:12px;background:var(--green);color:#000;font-weight:800;padding:10px 14px}.tags{display:flex;gap:8px;margin:12px 0;overflow:auto;scrollbar-width:none}.tags button{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);padding:7px 13px;white-space:nowrap}.tags button.active{background:var(--green);border-color:var(--green);color:#000}
+    h2{font-size:16px;margin:16px 0 10px}.tracks{display:grid;gap:8px}.track{display:flex;align-items:center;gap:11px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px}.cover{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#24242b;display:grid;place-items:center;flex:none}.meta{min-width:0;flex:1}.title,.artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.title{font-weight:700}.artist{font-size:12px;color:var(--muted);margin-top:3px}
+    .icon{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--text);display:grid;place-items:center}.icon.saved{color:var(--green);border-color:var(--green)}
+    .player{position:fixed;z-index:20;left:10px;right:10px;bottom:66px;border:1px solid var(--line);border-radius:16px;background:#1a1a1f;padding:10px 12px 11px;box-shadow:0 12px 36px #0009;display:none}.player.show{display:block}.range{width:100%;accent-color:var(--green);margin:2px 0 8px}.controls{display:flex;align-items:center}.controls .meta{padding-right:8px}.playcontrols{display:flex;gap:8px}.playmain{width:42px;height:42px;border:0;border-radius:50%;background:var(--green);color:#000;font-weight:900}
+    nav{height:58px;position:fixed;z-index:30;left:0;right:0;bottom:0;background:#0d0d10;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700}nav button.active{color:var(--green)}
+    .empty{border:1px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;color:var(--muted)}.hidden{display:none!important}.upload{position:relative;overflow:hidden}.upload input{position:absolute;inset:0;opacity:0}
+  </style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">W</div>WaveFlow</div><div id="status" class="status">Offline</div></header>
+<main>
+  <section id="discover">
+    <div class="search"><input id="query" value="cz rap" aria-label="Hledat hudbu"><button id="search" class="green">Hledat</button></div>
+    <div class="tags"><button class="active" data-q="cz rap">CZ RAP</button><button data-q="czech trap">TRAP</button><button data-q="sk rap">SK RAP</button><button data-q="drill beat">DRILL</button><button data-q="hip hop instrumental">BEATY</button></div>
+    <h2>Výsledky <span id="count" style="color:var(--muted);font-size:12px"></span></h2>
+    <div id="online" class="tracks"><div class="empty">Načítání…</div></div>
+  </section>
+  <section id="library" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between"><h2>Offline knihovna (<span id="libraryCount">0</span>)</h2><label class="green upload">+ Nahrát<input id="files" type="file" accept="audio/*" multiple></label></div>
+    <div id="offline" class="tracks"><div class="empty">Zatím tu nic není.</div></div>
+  </section>
+</main>
+<div id="player" class="player"><input id="seek" class="range" type="range" min="0" max="1000" value="0"><div class="controls"><div class="meta"><div id="playingTitle" class="title"></div><div id="playingArtist" class="artist"></div></div><div class="playcontrols"><button id="prev" class="icon">⏮</button><button id="play" class="playmain">▶</button><button id="next" class="icon">⏭</button></div></div></div>
+<nav><button class="active" data-tab="discover">🔥<br>Objevovat</button><button data-tab="library">⬇<br>Knihovna</button></nav>
+<audio id="audio"></audio>
+<script>
+const DB='waveflow-db',STORE='tracks',API='https://discoveryprovider.audius.co/v1';let db,tracks=[],library=[],queue=[],index=-1,objectUrl=null;
+const $=s=>document.querySelector(s),audio=$('#audio'),online=$('#online'),offline=$('#offline');
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function network(){const el=$('#status');el.textContent=navigator.onLine?'● Online':'● Offline';el.classList.toggle('on',navigator.onLine)}addEventListener('online',network);addEventListener('offline',network);network();
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>ok(db=r.result);r.onerror=no})}
+function all(){return new Promise(ok=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>{library=r.result||[];renderLibrary();renderOnline();ok()}})}
+function put(x){return new Promise((ok,no)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(x);t.oncomplete=ok;t.onerror=no})}
+function remove(id){return new Promise(ok=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=()=>all().then(ok)})}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function search(q){online.innerHTML='<div class="empty">Načítání…</div>';$('#count').textContent='';try{const r=await fetch(API+'/tracks/search?query='+encodeURIComponent(q)+'&app_name=WaveFlow');if(!r.ok)throw Error();const j=await r.json();tracks=(j.data||[]).map(t=>({id:'audius_'+t.id,title:t.title||'Bez názvu',artist:t.user?.name||'Neznámý interpret',artwork:t.artwork?.['150x150']||'',streamUrl:API+'/tracks/'+t.id+'/stream?app_name=WaveFlow',isOffline:false}));$('#count').textContent=tracks.length+' skladeb';renderOnline()}catch(e){online.innerHTML='<div class="empty">Nelze načíst výsledky. Zkontroluj připojení.</div>'}}
+function renderOnline(){if(!tracks.length){online.innerHTML='<div class="empty">Žádné skladby.</div>';return}online.innerHTML='';tracks.forEach((t,i)=>{const saved=library.some(x=>x.id===t.id),el=document.createElement('div');el.className='track';el.innerHTML=(t.artwork?'<img class="cover" src="'+t.artwork+'" alt="">':'<div class="cover">🎵</div>')+'<div class="meta"><div class="title">'+escapeHtml(t.title)+'</div><div class="artist">'+escapeHtml(t.artist)+'</div></div><button class="icon '+(saved?'saved':'')+'" title="Stáhnout">'+(saved?'✓':'⬇')+'</button>';el.querySelector('.meta').onclick=()=>playQueue(tracks,i);el.querySelector('.cover')?.addEventListener('click',()=>playQueue(tracks,i));el.querySelector('button').onclick=e=>{e.stopPropagation();download(t,e.currentTarget)};online.appendChild(el)})}
+async function download(t,btn){if(library.some(x=>x.id===t.id))return;btn.textContent='⏳';try{const r=await fetch(t.streamUrl);if(!r.ok)throw Error();const blob=await r.blob();await put({id:t.id,title:t.title,artist:t.artist,artwork:t.artwork,blob,added:Date.now()});await all()}catch(e){alert('Skladbu nebylo možné stáhnout.');btn.textContent='⬇'}}
+$('#files').onchange=async e=>{for(const file of e.target.files||[]){const base=file.name.replace(/\.[^.]+$/,'');const p=base.split(' - ');await put({id:'local_'+Date.now()+Math.random(),title:p.length>1?p[1]:base,artist:p.length>1?p[0]:'Vlastní nahrávka',artwork:'',blob:file,added:Date.now()})}e.target.value='';await all()};
+function renderLibrary(){$('#libraryCount').textContent=library.length;if(!library.length){offline.innerHTML='<div class="empty">Stáhni skladbu nebo nahraj vlastní MP3.</div>';return}offline.innerHTML='';library.forEach((t,i)=>{const el=document.createElement('div');el.className='track';el.innerHTML=(t.artwork?'<img class="cover" src="'+t.artwork+'" alt="">':'<div class="cover">🎵</div>')+'<div class="meta"><div class="title">'+escapeHtml(t.title)+'</div><div class="artist">'+escapeHtml(t.artist)+' • Offline</div></div><button class="icon" title="Smazat">🗑</button>';el.querySelector('.meta').onclick=()=>playQueue(library,i);el.querySelector('.cover')?.addEventListener('click',()=>playQueue(library,i));el.querySelector('button').onclick=e=>{e.stopPropagation();remove(t.id)};offline.appendChild(el)})}
+function playQueue(list,i){queue=list;index=i;playAt(index)}
+function playAt(i){if(i<0||i>=queue.length)return;index=i;const t=queue[i];if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}const saved=library.find(x=>x.id===t.id);if(saved?.blob){objectUrl=URL.createObjectURL(saved.blob);audio.src=objectUrl}else audio.src=t.streamUrl;audio.play().then(()=>$('#play').textContent='⏸').catch(()=>{});$('#playingTitle').textContent=t.title;$('#playingArtist').textContent=t.artist;$('#player').classList.add('show');if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:'WaveFlow'});navigator.mediaSession.setActionHandler('previoustrack',()=>playAt((index-1+queue.length)%queue.length));navigator.mediaSession.setActionHandler('nexttrack',()=>playAt((index+1)%queue.length))}}
+$('#play').onclick=()=>{if(audio.paused){audio.play();$('#play').textContent='⏸'}else{audio.pause();$('#play').textContent='▶'}};$('#prev').onclick=()=>playAt((index-1+queue.length)%queue.length);$('#next').onclick=()=>playAt((index+1)%queue.length);audio.onended=()=>playAt((index+1)%queue.length);audio.ontimeupdate=()=>{if(audio.duration)$('#seek').value=audio.currentTime/audio.duration*1000};$('#seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#discover').classList.toggle('hidden',b.dataset.tab!='discover');$('#library').classList.toggle('hidden',b.dataset.tab!='library')});document.querySelectorAll('.tags button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tags button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#query').value=b.dataset.q;search(b.dataset.q)});$('#search').onclick=()=>search($('#query').value);$('#query').onkeydown=e=>{if(e.key==='Enter')search(e.target.value)};
+openDB().then(all).then(()=>search('cz rap'));
+</script>
+</body>
+</html>
